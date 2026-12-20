@@ -6,8 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const counterText = document.getElementById("counterText");
   const statusPill = document.getElementById("statusPill");
 
-  const openedDoors = new Set();
   const totalDoors = doors.length;
+  const STORAGE_KEY = "mari_barajas_adviento_v1";
+  const COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 horas en milisegundos
 
   const envelopeMap = {
     "1": "sobre.png",
@@ -17,21 +18,76 @@ document.addEventListener("DOMContentLoaded", () => {
     "5": "sobre4.png"
   };
 
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && Array.isArray(saved.opened)) {
+        return {
+          opened: new Set(saved.opened),
+          lastOpenedAt: saved.lastOpenedAt || 0
+        };
+      }
+    } catch (e) {
+      // Si hay error leyendo localStorage, se inicia vacío
+    }
+    return { opened: new Set(), lastOpenedAt: 0 };
+  }
+
+  function saveProgress() {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        opened: Array.from(openedDoors),
+        lastOpenedAt
+      })
+    );
+  }
+
+  const progress = loadProgress();
+  const openedDoors = progress.opened;
+  let lastOpenedAt = progress.lastOpenedAt;
+
   // 1. Precargar todos los sobres al cargar la página
   Object.values(envelopeMap).forEach((src) => {
     const img = new Image();
     img.src = src;
   });
 
+  function formatRemainingTime(ms) {
+    const totalSeconds = Math.ceil(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+  }
+
+  function getRemainingCooldown() {
+    if (!lastOpenedAt) return 0;
+    const elapsed = Date.now() - lastOpenedAt;
+    return Math.max(0, COOLDOWN_MS - elapsed);
+  }
+
+  function getNextDoorNumber() {
+    return [1, 2, 3, 4, 5].find((num) => !openedDoors.has(String(num)));
+  }
+
   function updateFooterStatus() {
     const count = openedDoors.size;
     counterText.textContent = `${count} / ${totalDoors} descubiertos`;
 
-    if (count < totalDoors) {
-      const nextDoor = [1, 2, 3, 4, 5].find((num) => !openedDoors.has(String(num)));
-      statusPill.textContent = `¡Ya puedes abrir la casilla ${nextDoor}!`;
-    } else {
+    if (count >= totalDoors) {
       statusPill.textContent = "¡Has descubierto las 5 sorpresas!";
+      return;
+    }
+
+    const remaining = getRemainingCooldown();
+    if (remaining > 0) {
+      statusPill.textContent = `Siguiente casilla en ${formatRemainingTime(remaining)}`;
+    } else {
+      const nextDoor = getNextDoorNumber();
+      statusPill.textContent = `¡Ya puedes abrir la casilla ${nextDoor}!`;
     }
   }
 
@@ -46,8 +102,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const nextSrc = envelopeMap[doorNumber];
     if (!nextSrc) return;
 
-    openedDoors.add(doorNumber);
-    updateFooterStatus();
+    const alreadyOpened = openedDoors.has(doorNumber);
+
+    // Si es una casilla nueva, validar orden estricto y espera de 24h
+    if (!alreadyOpened) {
+      const expectedNext = String(getNextDoorNumber());
+
+      // Bloqueo silencioso si no es la casilla que sigue en orden
+      if (doorNumber !== expectedNext) {
+        return;
+      }
+
+      // Bloqueo silencioso si aún no pasan las 24 horas
+      if (getRemainingCooldown() > 0) {
+        return;
+      }
+
+      openedDoors.add(doorNumber);
+      lastOpenedAt = Date.now();
+      saveProgress();
+      updateFooterStatus();
+    }
 
     // 2. Cambiar la imagen y solo mostrar el modal cuando ya cargó
     envelopeImg.alt = `Sobre con sorpresa del día ${doorNumber}`;
@@ -75,6 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }, 450);
   }
+
+  // Inicializar estado del footer y actualizar contador cada segundo
+  updateFooterStatus();
+  setInterval(updateFooterStatus, 1000);
 
   // Eventos de clic y teclado
   doors.forEach((door) => {
