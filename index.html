@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento · Mari Barajas</title>
+
+  <!-- Tipografías -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Lienzo para el efecto de nieve -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Contenido principal -->
+  <main class="page-wrapper" id="mainContent">
+    <!-- Encabezado compacto -->
+    <header class="header">
+      <img
+        src="logo.png"
+        alt="Mari Barajas Psicóloga"
+        class="logo"
+      />
+      <h1 class="title">Calendario de Adviento</h1>
+      <p class="subtitle">5 días &middot; 5 sorpresas</p>
+    </header>
+
+    <!-- Calendario principal con zonas interactivas transparentes -->
+    <section class="calendar-stage" aria-label="Calendario de Adviento interactivo">
+      <div class="calendar-container">
+        <img
+          src="calendario.png"
+          alt="Fachada del Calendario de Adviento"
+          class="calendar-img"
+        />
+
+        <!-- Zonas clicables 100% transparentes -->
+        <button class="door door-1" data-door="1" aria-label="Abrir casilla 1"></button>
+        <button class="door door-2" data-door="2" aria-label="Abrir casilla 2"></button>
+        <button class="door door-3" data-door="3" aria-label="Abrir casilla 3"></button>
+        <button class="door door-4" data-door="4" aria-label="Abrir casilla 4"></button>
+        <button class="door door-5" data-door="5" aria-label="Abrir casilla 5"></button>
+      </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+      <p class="counter" id="counterText">0 / 5 descubiertos</p>
+      <div class="status-pill" id="statusPill">
+        ¡Ya puedes abrir la casilla 1!
+      </div>
+      <p class="validity">Válido hasta marzo 2027</p>
+      <p class="credit">Hecho por @studio222.oficial</p>
+    </footer>
+  </main>
+
+  <!-- Overlay del sobre (la imagen cambia dinámicamente según el día) -->
+  <div
+    class="envelope-overlay"
+    id="envelopeOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="Sorpresa del calendario"
+  >
+    <div class="envelope-stage">
+      <button
+        class="close-btn"
+        id="closeEnvelopeBtn"
+        aria-label="Cerrar sobre"
+      >
+        &times;
+      </button>
+      <img
+        src="sobre.png"
+        alt="Sobre con sorpresa"
+        class="envelope-img"
+        id="envelopeImg"
+      />
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

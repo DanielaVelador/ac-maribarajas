@@ -1,0 +1,317 @@
+:root {
+  --bg-color: #4c392f;
+  --text-light: #f3ebe2;
+  --text-muted: #d5c7ba;
+  --pill-border: #cbbcae;
+  --font-title: "Fredoka", sans-serif;
+  --font-mono: "Space Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--bg-color);
+  color: var(--text-light);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Lienzo de nieve cayendo por toda la pantalla */
+#snowCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Contenedor principal sin hueco extra entre bloques */
+.page-wrapper {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem 1.5rem;
+  gap: 0.15rem;
+  transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: filter;
+}
+
+/* Desenfoque suave cuando el sobre está abierto */
+body.envelope-open .page-wrapper {
+  filter: blur(8px) brightness(0.85);
+  pointer-events: none;
+  user-select: none;
+}
+
+body.envelope-open {
+  overflow: hidden;
+}
+
+/* Encabezado muy pegado al calendario */
+.header {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.logo {
+  display: block;
+  width: min(88%, 320px);
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 0.35rem;
+}
+
+.title {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 3.4vw, 1.25rem);
+  color: #ffffff;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  margin-bottom: 0.15rem;
+}
+
+.subtitle {
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 1.9vw, 0.7rem);
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.2rem;
+}
+
+/* Calendario proporcionado como Roló */
+.calendar-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: -4px; /* Ajusta para juntar aún más con el subtítulo */
+}
+
+.calendar-container {
+  position: relative;
+  width: min(92vw, 370px);
+  line-height: 0;
+}
+
+.calendar-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Zonas interactivas transparentes */
+.door {
+  position: absolute;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.door:focus-visible {
+  outline: 2px dashed rgba(243, 235, 226, 0.65);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* Coordenadas porcentuales */
+.door-1 {
+  top: 23%;
+  left: 14%;
+  width: 18%;
+  height: 21%;
+}
+
+.door-2 {
+  top: 23%;
+  right: 14%;
+  width: 18%;
+  height: 21%;
+}
+
+.door-3 {
+  bottom: 11%;
+  left: 11%;
+  width: 22%;
+  height: 29%;
+}
+
+.door-4 {
+  bottom: 11%;
+  right: 11%;
+  width: 22%;
+  height: 29%;
+}
+
+.door-5 {
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24%;
+  height: 36%;
+}
+
+/* Footer compacto */
+.footer {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-light);
+  letter-spacing: 0.05em;
+}
+
+.status-pill {
+  padding: 0.4rem 1.2rem;
+  border: 1px solid var(--pill-border);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-light);
+  background-color: transparent;
+}
+
+.validity {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.credit {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  opacity: 0.7;
+  margin-top: 0.1rem;
+}
+
+/* Overlay del sobre */
+.envelope-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: rgba(44, 32, 26, 0.45);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.4s ease;
+}
+
+.envelope-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.envelope-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(92vw, 480px);
+  max-height: 85vh;
+  transform: scale(0.88) translateY(14px);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-overlay.is-visible .envelope-stage {
+  transform: scale(1) translateY(0);
+}
+
+.envelope-img {
+  display: block;
+  max-width: 100%;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.45));
+  user-select: none;
+}
+
+/* Botón cerrar */
+.close-btn {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-light);
+  background-color: var(--bg-color);
+  color: var(--text-light);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  z-index: 1010;
+}
+
+.close-btn:hover {
+  transform: scale(1.08);
+  background-color: #634b3e;
+}
+
+@media (max-width: 480px) {
+  .page-wrapper {
+    padding: 1rem 0.75rem 1.5rem;
+  }
+
+  .calendar-container {
+    width: 96%;
+  }
+
+  .calendar-img {
+    max-height: none;
+  }
+
+  .close-btn {
+    top: -10px;
+    right: -6px;
+  }
+}
